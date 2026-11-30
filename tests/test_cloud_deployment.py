@@ -28,6 +28,7 @@ def test_provider_scaffolding_has_no_embedded_credentials() -> None:
         ROOT / "cloud/azure/deploy.sh",
         ROOT / "cloud/aws/build-and-push.sh",
         ROOT / ".github/workflows/deploy-azure.yml",
+        ROOT / ".github/workflows/deploy-gcp.yml",
     ]
     combined = "\n".join(path.read_text() for path in paths)
     for forbidden in (
@@ -47,3 +48,12 @@ def test_azure_workflow_uses_cloud_dockerfile() -> None:
     assert "targetPort: 8080" in workflow
     assert "AZURE_DEPLOY_ENABLED == 'true'" in workflow
     assert "secrets.AZURE_CREDENTIALS" in workflow
+
+
+def test_gcp_workflow_deploys_to_cloud_run() -> None:
+    workflow = (ROOT / ".github/workflows/deploy-gcp.yml").read_text()
+    assert "branches: [case-study-4]" in workflow
+    assert "file: Dockerfile.cloud" in workflow
+    assert "secrets.GCP_SA_KEY" in workflow
+    assert "gcloud run deploy" in workflow
+    assert "--update-env-vars" in workflow
